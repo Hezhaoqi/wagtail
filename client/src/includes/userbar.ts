@@ -288,7 +288,7 @@ export class Userbar extends HTMLElement {
     const handleTriggerKeyDown = (event: KeyboardEvent) => {
       // Check if the userbar is focused (but not open yet) and should be opened by keyboard input
       if (
-        trigger === document.activeElement &&
+        trigger === shadowRoot.activeElement &&
         trigger.getAttribute('aria-expanded') === 'false'
       ) {
         switch (event.key) {
