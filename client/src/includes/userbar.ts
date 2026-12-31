@@ -174,6 +174,10 @@ export class Userbar extends HTMLElement {
       el.tabIndex = 0;
       setTimeout(() => {
         el.focus();
+        // Focusing a partially visible item may leave its label clipped.
+        if (list.scrollHeight > list.clientHeight) {
+          el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
       }, 100); // Workaround, changing focus only works after a timeout
     };
 

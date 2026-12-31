@@ -8,8 +8,10 @@
 // Variables
 // =============================================================================
 
+// Menu labels are 14px at a 16px base. Size badges in their own em units.
+$userbar-label-size: 0.875em;
 $size-home-button: 3.5em;
-$position: 2em;
+$position: min(2em, 10vmin);
 $max-items: 12;
 $userbar-radius: 6px;
 $userbar-z-index: 9999;
@@ -42,10 +44,17 @@ $positions: (
 // =============================================================================
 // Wagtail userbar proper
 // =============================================================================
+// Use the browser's default font size instead of inheriting the page body.
+// stylelint-disable-next-line selector-type-no-unknown
+:host(wagtail-userbar) {
+  font-size: initial;
+}
+
 .w-userbar {
   position: fixed;
   z-index: $userbar-z-index;
-  font-size: initial;
+  // Keep larger browser preferences (em) and page root sizes (rem).
+  font-size: max(16px, 1em, 1rem);
   line-height: initial;
   margin: 0;
   padding: 0;
@@ -81,7 +90,7 @@ $positions: (
   cursor: pointer;
   box-shadow: $userbar-box-shadow;
   transition: all 0.2s ease-in-out;
-  font-size: 1rem;
+  font-size: inherit;
   text-decoration: none;
   position: relative;
 
@@ -92,10 +101,10 @@ $positions: (
     background-color: theme('colors.critical.200');
     border-radius: theme('borderRadius.full');
     color: theme('colors.text-button');
-    font-size: theme('fontSize.14');
+    font-size: $userbar-label-size;
     line-height: theme('lineHeight.none');
-    height: theme('spacing.5');
-    width: theme('spacing.5');
+    height: math.div(20em, 14);
+    width: math.div(20em, 14);
     position: absolute;
     inset-inline-end: -5px;
     top: -5px;
@@ -115,10 +124,15 @@ $positions: (
   list-style: none;
   position: absolute;
   margin: 0;
-  min-width: 210px;
+  // Allow longer labels to fit when text grows. Leave room for the
+  // trigger (100% of the containing block) and scroll on short screens.
+  box-sizing: border-box;
+  min-width: min(max(210px, 14em), 100vw - 2 * $position);
+  max-height: calc(100dvh - 100% - 2 * $position);
+  overflow-y: auto;
   visibility: hidden;
   font-family: theme('fontFamily.sans');
-  font-size: 0.875rem;
+  font-size: $userbar-label-size;
   padding-inline-start: 0;
   text-decoration: none;
 
@@ -146,7 +160,6 @@ $positions: (
   transition-duration: 0.125s;
   transition-timing-function: cubic-bezier(0.55, 0, 0.1, 1);
   font-family: theme('fontFamily.sans');
-  font-size: 1rem;
   text-decoration: none;
 
   @media (prefers-reduced-motion: reduce) {
@@ -175,7 +188,8 @@ $positions: (
     transform: none;
     transition: none;
     margin: 0;
-    font-size: 0.875rem;
+    font-size: inherit;
+    overflow-wrap: anywhere;
 
     &:hover,
     &:focus {
@@ -185,6 +199,7 @@ $positions: (
 
     &:focus {
       outline: theme('colors.focus') solid 3px;
+      @include show-focus-outline-inside();
     }
 
     &-icon {
@@ -195,18 +210,21 @@ $positions: (
     }
 
     .w-content-checker__count {
-      margin-inline-end: theme('spacing.2');
+      font-size: math.div(11em, 14);
+      width: math.div(16em, 11);
+      height: math.div(16em, 11);
+      margin-inline-end: math.div(8em, 11);
     }
   }
 
   a,
   button {
-    font-size: 0.875rem;
     text-align: start;
-    padding: theme('spacing.[3.5]');
+    padding: 1em;
   }
 
   button {
+    box-sizing: border-box;
     border: 0;
     width: 100%;
     background-color: transparent;
@@ -297,7 +315,7 @@ $positions: (
     .w-userbar-items {
       #{$vertical}: 100%;
       inset-#{$horizontal}: 0;
-      padding-#{$vertical}: theme('spacing.2');
+      padding-#{$vertical}: math.div(8em, 14);
     }
 
     .w-userbar__item {
