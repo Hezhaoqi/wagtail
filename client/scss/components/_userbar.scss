@@ -347,4 +347,14 @@ $positions: (
 .w-userbar--active .w-userbar__item {
   transform: translateY(0);
   opacity: 1;
+
+  @media (prefers-reduced-motion: no-preference) {
+    // Delaying inherited visibility can make focus fail on a long menu.
+    transition-property: opacity, transform;
+
+    // Show the focused item even if its entrance is still pending.
+    &:focus-within {
+      transition-property: none;
+    }
+  }
 }
