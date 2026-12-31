@@ -230,18 +230,27 @@ export class TypedTableBlock {
     this.captionInput.value = caption;
   }
 
+  updateColumnPositions(startIndex) {
+    range(startIndex, this.columns.length).forEach((index) => {
+      const column = this.columns[index];
+      column.position = index;
+      column.positionInput.value = index;
+      column.headingInput.setAttribute(
+        'aria-label',
+        this.blockDef.meta.strings.COLUMN_HEADING_LABEL.replace(
+          '%(index)d',
+          index + 1,
+        ).replace('%(type)s', () => column.blockDef.meta.label),
+      );
+    });
+  }
+
   insertColumn(index, blockDef, opts) {
     const column = {
       blockDef,
-      position: index,
       id: this.columnCountIncludingDeleted,
     };
     this.columnCountIncludingDeleted += 1;
-    // increase positions of columns after this one
-    range(index, this.columns.length).forEach((i) => {
-      this.columns[i].position += 1;
-      this.columns[i].positionInput.value = this.columns[i].position;
-    });
     this.columns.splice(index, 0, column);
     this.columnCountInput.value = this.columnCountIncludingDeleted;
 
@@ -261,7 +270,6 @@ export class TypedTableBlock {
     column.positionInput = document.createElement('input');
     column.positionInput.type = 'hidden';
     column.positionInput.name = this.prefix + '-column-' + column.id + '-order';
-    column.positionInput.value = index;
     newHeaderCell.appendChild(column.positionInput);
     column.deletedInput = document.createElement('input');
     column.deletedInput.type = 'hidden';
@@ -295,6 +303,7 @@ export class TypedTableBlock {
     column.headingInput.className = 'column-heading';
     column.headingInput.placeholder = this.blockDef.meta.strings.COLUMN_HEADING;
     newHeaderCell.appendChild(column.headingInput);
+    this.updateColumnPositions(index);
 
     const deleteColumnButton = $(`<button type="button"
       class="button button-secondary button-small button--icon text-replace no delete-column"
@@ -356,12 +365,7 @@ export class TypedTableBlock {
       this.rows[rowIndex].blocks.splice(index, 1);
     });
     this.columns.splice(index, 1);
-
-    // reduce position values of remaining columns after this one
-    range(index, this.columns.length).forEach((i) => {
-      this.columns[i].position -= 1;
-      this.columns[i].positionInput.value = this.columns[i].position;
-    });
+    this.updateColumnPositions(index);
 
     // if no columns remain, revert to initial empty state with no rows
     if (this.columns.length === 0) {

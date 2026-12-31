@@ -331,6 +331,7 @@ class TestTableBlock(TestCase):
                     "ADD_COLUMN": "Add column",
                     "ADD_ROW": "Add row",
                     "COLUMN_HEADING": "Column heading",
+                    "COLUMN_HEADING_LABEL": "Column heading for column %(index)d, %(type)s",
                     "INSERT_COLUMN": "Insert column",
                     "DELETE_COLUMN": "Delete column",
                     "INSERT_ROW": "Insert row",

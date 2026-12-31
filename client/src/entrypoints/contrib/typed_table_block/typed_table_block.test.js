@@ -110,6 +110,7 @@ describe('wagtail.contrib.typed_table_block.blocks.TypedTableBlock', () => {
           ADD_COLUMN: 'Add column',
           ADD_ROW: 'Add row',
           COLUMN_HEADING: 'Column heading',
+          COLUMN_HEADING_LABEL: 'Column heading for column %(index)d, %(type)s',
           INSERT_COLUMN: 'Insert column',
           DELETE_COLUMN: 'Delete column',
           INSERT_ROW: 'Insert row',
@@ -167,6 +168,31 @@ describe('wagtail.contrib.typed_table_block.blocks.TypedTableBlock', () => {
     expect(document.getElementsByName('mytable-column-count')[0].value).toBe(
       '3',
     );
+  });
+
+  test('column headings are labelled by their current position and type', () => {
+    const labels = () =>
+      Array.from(document.querySelectorAll('.column-heading'), (input) =>
+        input.getAttribute('aria-label'),
+      );
+
+    expect(labels()).toEqual([
+      'Column heading for column 1, Test Block A',
+      'Column heading for column 2, Test Block B',
+    ]);
+
+    boundBlock.insertColumn(1, childBlockA);
+    expect(labels()).toEqual([
+      'Column heading for column 1, Test Block A',
+      'Column heading for column 2, Test Block A',
+      'Column heading for column 3, Test Block B',
+    ]);
+
+    boundBlock.deleteColumn(0);
+    expect(labels()).toEqual([
+      'Column heading for column 1, Test Block A',
+      'Column heading for column 2, Test Block B',
+    ]);
   });
 
   test('supports deleting columns', () => {
@@ -297,6 +323,8 @@ describe('wagtail.contrib.typed_table_block.blocks.TypedTableBlock in StreamBloc
                   ADD_COLUMN: 'Add column',
                   ADD_ROW: 'Add row',
                   COLUMN_HEADING: 'Column heading',
+                  COLUMN_HEADING_LABEL:
+                    'Column heading for column %(index)d, %(type)s',
                   INSERT_COLUMN: 'Insert column',
                   DELETE_COLUMN: 'Delete column',
                   INSERT_ROW: 'Insert row',
