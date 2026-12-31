@@ -438,6 +438,21 @@ export class Userbar extends HTMLElement {
 
     checkerTrigger?.addEventListener('click', toggleAxeResults);
 
+    // The menu hides the item that opened the dialog. Its hide event
+    // fires before a11y-dialog tries to restore the previous focus.
+    dialog.on('hide', () => {
+      queueMicrotask(() => {
+        const active = this.shadowRoot?.activeElement;
+        if (
+          !dialog.shown &&
+          (this.ownerDocument.activeElement === this.ownerDocument.body ||
+            active?.closest('#checker-results, #checker-trigger'))
+        ) {
+          this.trigger.focus({ preventScroll: true });
+        }
+      });
+    });
+
     await this.runAxe();
   }
 
